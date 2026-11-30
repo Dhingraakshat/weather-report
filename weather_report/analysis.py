@@ -113,6 +113,10 @@ def city_summary(yearly, period=30):
         warming, p_value = trend_test(years, temps)
         rain_change, rain_p_value = trend_test(years, rain)
         heavy_rain_change = trend_per_decade(years, heavy_rain_days)
+        hot_change, hot_p_value = trend_test(years, hot_days)
+        relative_change, relative_p_value = trend_test(
+            years, hot_days_relative
+        )
 
         rows.append(
             {
@@ -124,12 +128,12 @@ def city_summary(yearly, period=30):
                 "old_avg_temp": round(old_avg, 2),
                 "recent_avg_temp": round(recent_avg, 2),
                 "difference": round(recent_avg - old_avg, 2),
-                "hot_days_change_per_decade": round(
-                    trend_per_decade(years, hot_days), 1
-                ),
+                "hot_days_change_per_decade": round(hot_change, 1),
+                "hot_days_p_value": round(hot_p_value, 4),
                 "hot_days_relative_change_per_decade": round(
-                    trend_per_decade(years, hot_days_relative), 1
+                    relative_change, 1
                 ),
+                "hot_days_relative_p_value": round(relative_p_value, 4),
                 "rain_change_per_decade": round(rain_change, 1),
                 "rain_p_value": round(rain_p_value, 4),
                 "heavy_rain_days_change_per_decade": round(

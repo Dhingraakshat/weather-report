@@ -102,7 +102,7 @@ The notebook `notebooks/exploration.ipynb` shows my first look at the data. At t
 
 ## Tests
 
-I wrote some small tests with pytest. They check the trend, the anomaly, the hot day count, the heavy rain day count, the relative hot days (each city's limit uses only 1961 to 1990, and about 5 % of the days in that period are hot) and the error when the data is missing. To run them:
+I wrote some small tests with pytest. They check the trend, the anomaly, the hot day count, the heavy rain day count, the relative hot days (each city's limit uses only 1961 to 1990, and about 5 % of the days in that period are hot), the p-values of the hot day trends and the error when the data is missing. To run them:
 
 ```bash
 python -m pytest
@@ -114,7 +114,7 @@ python -m pytest
 - I count hot days in two ways. The first way uses a fixed limit: a day with a max temperature of 30 °C or more. The second way uses a limit for each city: a day is hot if its max temperature is above the 95th percentile of that city's max temperatures in 1961 to 1990. So in the years 1961 to 1990, about 5 % of the days in every city are hot. The limits are 23.2 °C for Riga, 28.5 °C for Milan, 30.3 °C for Rome and 42.0 °C for Delhi. With this second way, I can compare a cold city and a hot city fairly.
 - For the anomaly, I took the average temperature of 1961 to 1990 for each city. Then for every year I calculated how much warmer or colder it was than this average. 1961 to 1990 is a normal reference period in climate studies.
 - For the trend, I used `numpy.polyfit` to fit a straight line through the yearly temperatures. I show the result in °C per 10 years, because per year the numbers are very small.
-- To check if the trend is real or just random, I used `scipy.stats.linregress`. It gives a p-value. If the p-value is smaller than 0.05, I say the trend is significant.
+- To check if the trend is real or just random, I used `scipy.stats.linregress`. It gives a p-value. If the p-value is smaller than 0.05, I say the trend is significant. I did this for the temperature, the total rain and both kinds of hot days.
 - I also compared the average of the first 30 years (1950 to 1979) with the last 30 years (1996 to 2025).
 - In the heatmap, I compare every month with the normal value for that month. Without this, the chart only shows that summer is hot and winter is cold.
 - I also calculated the trend for each season (winter, spring, summer, autumn), to see if some parts of the year get warmer faster than others.
@@ -124,12 +124,21 @@ python -m pytest
 
 ## Results
 
-| City | Change per 10 years (°C) | p-value | Significant | First 30 years (°C) | Last 30 years (°C) | Difference (°C) | Hot days, change per 10 years | Relative hot days, change per 10 years |
-|---|---|---|---|---|---|---|---|---|
-| Milan | +0.41 | < 0.0001 | Yes | 11.32 | 13.25 | +1.93 | +4.6 | +6.2 |
-| Rome | +0.25 | < 0.0001 | Yes | 14.74 | 15.92 | +1.18 | +6.7 | +6.7 |
-| Riga | +0.33 | < 0.0001 | Yes | 6.20 | 7.68 | +1.49 | +0.4 | +2.9 |
-| Delhi | -0.03 | 0.34 | No | 24.75 | 24.59 | -0.16 | +1.0 | -2.8 |
+| City | Change per 10 years (°C) | p-value | Significant | First 30 years (°C) | Last 30 years (°C) | Difference (°C) |
+|---|---|---|---|---|---|---|
+| Milan | +0.41 | < 0.0001 | Yes | 11.32 | 13.25 | +1.93 |
+| Rome | +0.25 | < 0.0001 | Yes | 14.74 | 15.92 | +1.18 |
+| Riga | +0.33 | < 0.0001 | Yes | 6.20 | 7.68 | +1.49 |
+| Delhi | -0.03 | 0.34 | No | 24.75 | 24.59 | -0.16 |
+
+Hot days:
+
+| City | Hot days, change per 10 years | p-value | Significant | Relative hot days, change per 10 years | p-value | Significant |
+|---|---|---|---|---|---|---|
+| Milan | +4.6 | < 0.0001 | Yes | +6.2 | < 0.0001 | Yes |
+| Rome | +6.7 | < 0.0001 | Yes | +6.7 | < 0.0001 | Yes |
+| Riga | +0.4 | < 0.0001 | Yes | +2.9 | < 0.0001 | Yes |
+| Delhi | +1.0 | 0.19 | No | -2.8 | < 0.0001 | Yes |
 
 "Hot days" uses the fixed limit of 30 °C. "Relative hot days" uses each city's own 95th percentile of 1961 to 1990.
 
@@ -157,7 +166,7 @@ What I found:
 - The warming happens in all months, also in winter, not only in summer.
 - Rome gets warmer more slowly than Milan, but it gets more new hot days. I think this is because summers in Rome were already close to 30 °C, so a small change makes many more days go over 30 °C.
 - Riga gets warmer too, but it still has almost no days over 30 °C, because it is rarely that hot there.
-- With the relative hot days, the picture changes. Compared with its own normal, Riga gets about 2.9 more hot days every 10 years, not 0.4. So Riga also gets more hot days, they are just not over 30 °C. Delhi gets 2.8 fewer relative hot days every 10 years, which fits with its flat temperature trend. For Rome both ways give +6.7, because Rome's own limit (30.3 °C) is almost the same as 30 °C.
+- With the relative hot days, the picture changes. Compared with its own normal, Riga gets about 2.9 more hot days every 10 years, not 0.4. So Riga also gets more hot days, they are just not over 30 °C. Delhi gets 2.8 fewer relative hot days every 10 years, and this change is significant (p < 0.0001). So the average temperature in Delhi does not change, but its hottest days become less frequent. This fits with the studies about air pollution and irrigation (see the next point), but I did not test the reason. For Rome both ways give +6.7, because Rome's own limit (30.3 °C) is almost the same as 30 °C.
 - Delhi does not show a warming trend in this data. The p-value is 0.34, so the small change could be just random. I was surprised by this. Some studies say that air pollution and more irrigation in north India can make temperatures lower, but I did not test this in my project.
 - In Milan and Rome, summer gets warmer the fastest. In Riga it is the opposite: winter and spring get warmer faster than summer. This is also why Riga still has almost no days over 30 °C. For Delhi the values are small and go in both directions, so there is no clear change.
 - Heavy rain has not become more frequent. In all four cities, the number of heavy rain days changes by less than 1 day per 10 years. The total rain has no significant trend either, because all p-values are bigger than 0.05. So in this data the temperature changes clearly, but the rain does not.
