@@ -15,11 +15,13 @@ from weather_report.plots import (
     plot_anomaly,
     plot_heavy_rain_days,
     plot_hot_days,
+    plot_hot_days_relative,
     plot_monthly_heatmap,
     plot_temperature,
 )
 from weather_report.process import (
     HEAVY_RAIN_THRESHOLD,
+    HOT_DAY_PERCENTILE,
     HOT_DAY_THRESHOLD,
     load_data,
     monthly_summary,
@@ -114,6 +116,22 @@ col3.metric(
 st.header("Comparing cities")
 show(plot_temperature(yearly, cities))
 show(plot_hot_days(yearly, cities))
+st.caption(
+    f"Fixed limit: a hot day has a maximum temperature of "
+    f"{HOT_DAY_THRESHOLD} °C or more, the same in every city."
+)
+# The same idea, but each city is measured against its own normal summer.
+show(plot_hot_days_relative(yearly, cities))
+st.caption(
+    f"Relative limit: a hot day is hotter than the city's own "
+    f"{HOT_DAY_PERCENTILE}th percentile of {BASELINE_START} to "
+    f"{BASELINE_END}, so cities with different climates are compared "
+    "fairly."
+)
+st.metric(
+    f"{focus_city}: relative hot days trend",
+    f"{row['hot_days_relative_change_per_decade']:+} days / decade",
+)
 show(plot_heavy_rain_days(yearly, cities))
 
 st.subheader("Summary table")
