@@ -5,7 +5,11 @@ import pandas as pd
 import pytest
 
 from weather_report.analysis import add_anomaly, trend_per_decade, trend_test
-from weather_report.process import load_data, yearly_summary
+from weather_report.process import (
+    hot_day_thresholds,
+    load_data,
+    yearly_summary,
+)
 
 
 def test_trend_of_straight_line():
@@ -70,6 +74,63 @@ def test_heavy_rain_days_counts_years_with_zero():
     )
     result = yearly_summary(daily)
     assert result["heavy_rain_days"].tolist() == [2, 0]
+
+
+def test_threshold_uses_only_baseline_years():
+    """Very hot days outside 1961-1990 must not change the city's limit."""
+    daily = pd.DataFrame(
+        {
+            "city": ["Milan"] * 4,
+            "date": pd.to_datetime(
+                ["1961-07-01", "1961-07-02", "2020-07-01", "2020-07-02"]
+            ),
+            "temp_max": [20.0, 20.0, 45.0, 45.0],
+        }
+    )
+    thresholds = hot_day_thresholds(daily)
+    assert thresholds["Milan"] == pytest.approx(20.0)
+
+
+def test_relative_hot_days_keeps_years_with_zero():
+    """A year with no day above the city's limit stays in the table."""
+    daily = pd.DataFrame(
+        {
+            "city": ["Milan"] * 4,
+            "date": pd.to_datetime(
+                ["1961-07-01", "1961-07-02", "2000-07-01", "2000-07-02"]
+            ),
+            "temp_mean": [20.0, 20.0, 20.0, 20.0],
+            "temp_max": [25.0, 35.0, 20.0, 21.0],
+            "rain": [0.0, 0.0, 0.0, 0.0],
+        }
+    )
+    result = yearly_summary(daily)
+    assert result["year"].tolist() == [1961, 2000]
+    assert result["hot_days_relative"].tolist() == [1, 0]
+
+
+def test_about_five_percent_of_baseline_days_are_hot():
+    """Each city gets its own limit, so both have about 5 % hot days."""
+    rng = np.random.default_rng(0)
+    dates = pd.date_range("1961-01-01", "1990-12-31")
+    cities = []
+    for city, average in [("Riga", 10.0), ("Delhi", 32.0)]:
+        cities.append(
+            pd.DataFrame(
+                {
+                    "city": city,
+                    "date": dates,
+                    "temp_mean": average,
+                    "temp_max": rng.normal(average, 5.0, len(dates)),
+                    "rain": 0.0,
+                }
+            )
+        )
+    daily = pd.concat(cities, ignore_index=True)
+    result = yearly_summary(daily)
+    hot_share = result.groupby("city")["hot_days_relative"].sum() / len(dates)
+    assert hot_share["Riga"] == pytest.approx(0.05, abs=0.002)
+    assert hot_share["Delhi"] == pytest.approx(0.05, abs=0.002)
 
 
 def test_load_data_without_files_gives_error(tmp_path):
