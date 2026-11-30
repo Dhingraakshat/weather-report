@@ -75,7 +75,6 @@ def yearly_summary(df):
     # Rain is summed for the year; temperatures are averaged.
     yearly = df.groupby(["city", "year"]).agg(
         temp_mean=("temp_mean", "mean"),
-        temp_max=("temp_max", "mean"),
         rain=("rain", "sum"),
         hot_days=("hot_day", "sum"),
         hot_days_relative=("hot_day_relative", "sum"),
