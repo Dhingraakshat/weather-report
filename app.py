@@ -151,6 +151,8 @@ show(plot_monthly_heatmap(monthly, focus_city))
 
 st.caption(
     f"Hot day = maximum temperature of {HOT_DAY_THRESHOLD} °C "
-    f"or more. Heavy rain day = {HEAVY_RAIN_THRESHOLD} mm of rain "
+    f"or more. Relative hot day = hotter than the city's own "
+    f"{HOT_DAY_PERCENTILE}th percentile of {BASELINE_START} to "
+    f"{BASELINE_END}. Heavy rain day = {HEAVY_RAIN_THRESHOLD} mm of rain "
     f"or more. Anomaly baseline: {BASELINE_START} to {BASELINE_END}."
 )

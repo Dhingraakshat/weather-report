@@ -8,7 +8,7 @@ I compare Milan with three cities that have very different climates: Riga (cold,
 
 1. Is the average temperature going up, and how fast?
 2. How much warmer are the last years compared to the period 1961 to 1990?
-3. Are there more hot days now (days with a max temperature of 30 °C or more)?
+3. Are there more hot days now? I count them in two ways: days with a max temperature of 30 °C or more, and days that are hotter than the city's own normal (its 95th percentile).
 4. Is the change the same in every city and in every month?
 5. Has heavy rain become more frequent (days with 20 mm of rain or more)?
 
@@ -166,8 +166,8 @@ What I found:
 - The warming happens in all months, also in winter, not only in summer.
 - Rome gets warmer more slowly than Milan, but it gets more new hot days. I think this is because summers in Rome were already close to 30 °C, so a small change makes many more days go over 30 °C.
 - Riga gets warmer too, but it still has almost no days over 30 °C, because it is rarely that hot there.
-- With the relative hot days, the picture changes. Compared with its own normal, Riga gets about 2.9 more hot days every 10 years, not 0.4. So Riga also gets more hot days, they are just not over 30 °C. Delhi gets 2.8 fewer relative hot days every 10 years, and this change is significant (p < 0.0001). So the average temperature in Delhi does not change, but its hottest days become less frequent. This fits with the studies about air pollution and irrigation (see the next point), but I did not test the reason. For Rome both ways give +6.7, because Rome's own limit (30.3 °C) is almost the same as 30 °C.
-- Delhi does not show a warming trend in this data. The p-value is 0.34, so the small change could be just random. I was surprised by this. Some studies say that air pollution and more irrigation in north India can make temperatures lower, but I did not test this in my project.
+- With the relative hot days, the picture changes for Riga. Compared with its own normal, Riga gets about 2.9 more hot days every 10 years, not 0.4. So Riga also gets more hot days, they are just not over 30 °C. For Rome both ways give +6.7, because Rome's own limit (30.3 °C) is almost the same as 30 °C.
+- Delhi does not show a warming trend in this data. The p-value is 0.34, so the small change could be just random. I was surprised by this. But the hottest days in Delhi did change: Delhi gets 2.8 fewer relative hot days every 10 years, and this change is significant (p < 0.0001). So the average temperature does not change, but very hot days become less frequent. Some studies say that air pollution and more irrigation in north India can make temperatures lower, but I did not test this in my project.
 - In Milan and Rome, summer gets warmer the fastest. In Riga it is the opposite: winter and spring get warmer faster than summer. This is also why Riga still has almost no days over 30 °C. For Delhi the values are small and go in both directions, so there is no clear change.
 - Heavy rain has not become more frequent. In all four cities, the number of heavy rain days changes by less than 1 day per 10 years, and none of these changes is significant. The total rain has no significant trend either. All the rain p-values are bigger than 0.05. So in this data the temperature changes clearly, but the rain does not.
 
