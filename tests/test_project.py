@@ -138,8 +138,8 @@ def test_about_five_percent_of_baseline_days_are_hot():
     assert hot_share["Delhi"] == pytest.approx(0.05, abs=0.002)
 
 
-def test_city_summary_gives_hot_day_p_values():
-    """A clear rise in hot days is significant, ups and downs are not."""
+def test_city_summary_gives_p_values_for_day_counts():
+    """A clear rise in a day count is significant, ups and downs are not."""
     years = list(range(2000, 2020))
     yearly = pd.DataFrame(
         {
@@ -147,7 +147,8 @@ def test_city_summary_gives_hot_day_p_values():
             "year": years,
             "temp_mean": 12.0,
             "rain": 800.0,
-            "heavy_rain_days": 10,
+            # Only goes up and down, with no real trend.
+            "heavy_rain_days": [10, 11] * 10,
             # 2 more hot days every year, so 20 more every 10 years.
             "hot_days": [2 * i for i in range(20)],
             # Only goes up and down, with no real trend.
@@ -158,6 +159,7 @@ def test_city_summary_gives_hot_day_p_values():
     assert row["hot_days_change_per_decade"] == pytest.approx(20.0)
     assert row["hot_days_p_value"] < 0.05
     assert row["hot_days_relative_p_value"] > 0.05
+    assert row["heavy_rain_days_p_value"] > 0.05
 
 
 def test_load_data_without_files_gives_error(tmp_path):

@@ -112,7 +112,9 @@ def city_summary(yearly, period=30):
         recent_avg = np.mean(temps[-period:])
         warming, p_value = trend_test(years, temps)
         rain_change, rain_p_value = trend_test(years, rain)
-        heavy_rain_change = trend_per_decade(years, heavy_rain_days)
+        heavy_rain_change, heavy_rain_p_value = trend_test(
+            years, heavy_rain_days
+        )
         hot_change, hot_p_value = trend_test(years, hot_days)
         relative_change, relative_p_value = trend_test(
             years, hot_days_relative
@@ -139,6 +141,7 @@ def city_summary(yearly, period=30):
                 "heavy_rain_days_change_per_decade": round(
                     heavy_rain_change, 1
                 ),
+                "heavy_rain_days_p_value": round(heavy_rain_p_value, 4),
             }
         )
     return pd.DataFrame(rows)
