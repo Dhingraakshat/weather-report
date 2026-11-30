@@ -103,6 +103,7 @@ def city_summary(yearly, period=30):
         years = group["year"].to_numpy()
         temps = group["temp_mean"].to_numpy()
         hot_days = group["hot_days"].to_numpy()
+        hot_days_relative = group["hot_days_relative"].to_numpy()
         rain = group["rain"].to_numpy()
         heavy_rain_days = group["heavy_rain_days"].to_numpy()
 
@@ -125,6 +126,9 @@ def city_summary(yearly, period=30):
                 "difference": round(recent_avg - old_avg, 2),
                 "hot_days_change_per_decade": round(
                     trend_per_decade(years, hot_days), 1
+                ),
+                "hot_days_relative_change_per_decade": round(
+                    trend_per_decade(years, hot_days_relative), 1
                 ),
                 "rain_change_per_decade": round(rain_change, 1),
                 "rain_p_value": round(rain_p_value, 4),
