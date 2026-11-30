@@ -46,14 +46,8 @@ def hot_day_thresholds(
 ):
     """Find each city's own hot-day limit from its baseline years.
 
-    Args:
-        df: Daily table with "city", "date" and "temp_max" columns.
-        start: First year of the baseline period.
-        end: Last year of the baseline period.
-        percentile: Percentile of the baseline max temperatures (0-100).
-
-    Returns:
-        A Series with one threshold (°C) per city, indexed by city name.
+    The limit is the ``percentile`` (0 to 100) of the city's daily max
+    temperatures from ``start`` to ``end``. Returns one limit per city.
     """
     in_baseline = df["date"].dt.year.between(start, end)
     baseline = df[in_baseline]
