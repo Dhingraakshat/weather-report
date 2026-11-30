@@ -2,10 +2,14 @@
 
 import pandas as pd
 
+from weather_report.analysis import BASELINE_END, BASELINE_START
 from weather_report.fetch import DATA_DIR
 
 HOT_DAY_THRESHOLD = 30  # A day counts as hot at this maximum temperature (°C).
 HEAVY_RAIN_THRESHOLD = 20  # A day counts as heavy rain at this amount (mm).
+# A day counts as "hot (relative)" above this percentile of the city's own
+# baseline max temperatures.
+HOT_DAY_PERCENTILE = 95
 
 
 def load_data(data_dir=DATA_DIR):
@@ -34,11 +38,37 @@ def load_data(data_dir=DATA_DIR):
     return df.dropna()
 
 
+def hot_day_thresholds(
+    df,
+    start=BASELINE_START,
+    end=BASELINE_END,
+    percentile=HOT_DAY_PERCENTILE,
+):
+    """Find each city's own hot-day limit from its baseline years.
+
+    Args:
+        df: Daily table with "city", "date" and "temp_max" columns.
+        start: First year of the baseline period.
+        end: Last year of the baseline period.
+        percentile: Percentile of the baseline max temperatures (0-100).
+
+    Returns:
+        A Series with one threshold (°C) per city, indexed by city name.
+    """
+    in_baseline = df["date"].dt.year.between(start, end)
+    baseline = df[in_baseline]
+    return baseline.groupby("city")["temp_max"].quantile(percentile / 100)
+
+
 def yearly_summary(df):
     """Make one row per city and year from the daily records."""
     df = df.copy()
     df["year"] = df["date"].dt.year
     df["hot_day"] = df["temp_max"] >= HOT_DAY_THRESHOLD
+    # Each city is compared with its own baseline, so a "relative" hot day
+    # in Riga is a much cooler day than one in Delhi.
+    thresholds = df["city"].map(hot_day_thresholds(df))
+    df["hot_day_relative"] = df["temp_max"] > thresholds
     df["heavy_rain_day"] = df["rain"] >= HEAVY_RAIN_THRESHOLD
 
     # Summing True/False flags counts qualifying days, including years with 0.
@@ -48,6 +78,7 @@ def yearly_summary(df):
         temp_max=("temp_max", "mean"),
         rain=("rain", "sum"),
         hot_days=("hot_day", "sum"),
+        hot_days_relative=("hot_day_relative", "sum"),
         heavy_rain_days=("heavy_rain_day", "sum"),
     )
     return yearly.reset_index()
