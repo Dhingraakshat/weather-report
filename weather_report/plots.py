@@ -3,7 +3,11 @@
 import matplotlib.pyplot as plt
 
 from weather_report.analysis import BASELINE_END, BASELINE_START, trend_line
-from weather_report.process import HEAVY_RAIN_THRESHOLD, HOT_DAY_THRESHOLD
+from weather_report.process import (
+    HEAVY_RAIN_THRESHOLD,
+    HOT_DAY_PERCENTILE,
+    HOT_DAY_THRESHOLD,
+)
 
 # Keep a city's colour the same in every chart.
 CITY_COLORS = {
@@ -132,6 +136,39 @@ def plot_hot_days(yearly, cities, title=None):
     return fig
 
 
+def plot_hot_days_relative(yearly, cities, title=None):
+    """Plot the yearly count of hot days measured against each city's normal.
+
+    Args:
+        yearly: Yearly table with a "hot_days_relative" column.
+        cities: Names of the cities to draw.
+        title: Chart title. A neutral title is used if it is None.
+
+    Returns:
+        The matplotlib figure.
+    """
+    fig, ax = plt.subplots(figsize=(10, 5), layout="constrained")
+    for city in cities:
+        data = yearly[yearly["city"] == city]
+        ax.plot(
+            data["year"],
+            data["hot_days_relative"],
+            color=CITY_COLORS[city],
+            label=city,
+        )
+    if title is None:
+        title = "Hot days per year, compared with each city's normal"
+    ax.set_xlabel("Year")
+    ax.set_ylabel(
+        f"Days above the city's own {HOT_DAY_PERCENTILE}th percentile\n"
+        f"({BASELINE_START}-{BASELINE_END})"
+    )
+    ax.set_title(title)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend()
+    return fig
+
+
 def plot_heavy_rain_days(yearly, cities, title=None):
     """Plot the yearly count of heavy-rain days for the selected cities."""
     fig, ax = plt.subplots(figsize=(10, 5), layout="constrained")
@@ -194,6 +231,12 @@ if __name__ == "__main__":
             yearly,
             cities,
             title="Milan and Rome now have many more hot days than before",
+        ),
+        "hot_days_relative.png": plot_hot_days_relative(
+            yearly,
+            cities,
+            title="Compared with their own normal, Milan, Rome and Riga "
+            "get more hot days",
         ),
         "heavy_rain_days.png": plot_heavy_rain_days(
             yearly,
