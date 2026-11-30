@@ -32,6 +32,25 @@ MONTH_NAMES = [
     "Dec",
 ]
 
+# For each count of days: the neutral title and the y-axis label.
+COUNT_LABELS = {
+    "hot_days": (
+        "Hot days per year",
+        f"Days with max temperature ≥ {HOT_DAY_THRESHOLD} °C",
+    ),
+    "hot_days_relative": (
+        "Hot days per year, compared with each city's normal",
+        (
+            f"Days above the city's own {HOT_DAY_PERCENTILE}th percentile\n"
+            f"({BASELINE_START}-{BASELINE_END})"
+        ),
+    ),
+    "heavy_rain_days": (
+        "Heavy rain days per year",
+        f"Days with rain ≥ {HEAVY_RAIN_THRESHOLD} mm",
+    ),
+}
+
 
 def plot_temperature(yearly, cities, title=None):
     """Plot yearly average temperatures and a dashed trend for each city."""
@@ -118,72 +137,23 @@ def plot_monthly_heatmap(monthly, city, title=None):
     return fig
 
 
-def plot_hot_days(yearly, cities, title=None):
-    """Plot the yearly count of hot days for the selected cities."""
-    fig, ax = plt.subplots(figsize=(10, 5), layout="constrained")
-    for city in cities:
-        data = yearly[yearly["city"] == city]
-        ax.plot(
-            data["year"], data["hot_days"], color=CITY_COLORS[city], label=city
-        )
-    if title is None:
-        title = "Hot days per year"
-    ax.set_xlabel("Year")
-    ax.set_ylabel(f"Days with max temperature ≥ {HOT_DAY_THRESHOLD} °C")
-    ax.set_title(title)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend()
-    return fig
+def plot_yearly_count(yearly, cities, column, title=None):
+    """Plot a yearly count of days, such as hot days, for the cities.
 
-
-def plot_hot_days_relative(yearly, cities, title=None):
-    """Plot the yearly count of hot days measured against each city's normal.
-
-    Args:
-        yearly: Yearly table with a "hot_days_relative" column.
-        cities: Names of the cities to draw.
-        title: Chart title. A neutral title is used if it is None.
-
-    Returns:
-        The matplotlib figure.
+    ``column`` must be one of the keys of COUNT_LABELS. It decides which
+    count is drawn and which neutral title and y-axis label are used.
     """
+    default_title, ylabel = COUNT_LABELS[column]
     fig, ax = plt.subplots(figsize=(10, 5), layout="constrained")
     for city in cities:
         data = yearly[yearly["city"] == city]
         ax.plot(
-            data["year"],
-            data["hot_days_relative"],
-            color=CITY_COLORS[city],
-            label=city,
+            data["year"], data[column], color=CITY_COLORS[city], label=city
         )
     if title is None:
-        title = "Hot days per year, compared with each city's normal"
+        title = default_title
     ax.set_xlabel("Year")
-    ax.set_ylabel(
-        f"Days above the city's own {HOT_DAY_PERCENTILE}th percentile\n"
-        f"({BASELINE_START}-{BASELINE_END})"
-    )
-    ax.set_title(title)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend()
-    return fig
-
-
-def plot_heavy_rain_days(yearly, cities, title=None):
-    """Plot the yearly count of heavy-rain days for the selected cities."""
-    fig, ax = plt.subplots(figsize=(10, 5), layout="constrained")
-    for city in cities:
-        data = yearly[yearly["city"] == city]
-        ax.plot(
-            data["year"],
-            data["heavy_rain_days"],
-            color=CITY_COLORS[city],
-            label=city,
-        )
-    if title is None:
-        title = "Heavy rain days per year"
-    ax.set_xlabel("Year")
-    ax.set_ylabel(f"Days with rain ≥ {HEAVY_RAIN_THRESHOLD} mm")
+    ax.set_ylabel(ylabel)
     ax.set_title(title)
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend()
@@ -227,20 +197,23 @@ if __name__ == "__main__":
             "Milan",
             title="Milan: since 1990, most months are warmer than usual",
         ),
-        "hot_days.png": plot_hot_days(
+        "hot_days.png": plot_yearly_count(
             yearly,
             cities,
+            "hot_days",
             title="Milan and Rome now have many more hot days than before",
         ),
-        "hot_days_relative.png": plot_hot_days_relative(
+        "hot_days_relative.png": plot_yearly_count(
             yearly,
             cities,
+            "hot_days_relative",
             title="Compared with their own normal, Milan, Rome and Riga "
             "get more hot days",
         ),
-        "heavy_rain_days.png": plot_heavy_rain_days(
+        "heavy_rain_days.png": plot_yearly_count(
             yearly,
             cities,
+            "heavy_rain_days",
             title="Heavy rain days go up and down, with no clear trend",
         ),
     }
